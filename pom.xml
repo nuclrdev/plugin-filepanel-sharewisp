@@ -6,7 +6,7 @@
 
 	<groupId>dev.nuclr.plugin.core</groupId>
 	<artifactId>plugin-sharewisp</artifactId>
-	<version>1.0.1</version>
+	<version>1.0.2</version>
 	<name>Nuclr Plugin - Sharewisp</name>
 
 	<properties>
