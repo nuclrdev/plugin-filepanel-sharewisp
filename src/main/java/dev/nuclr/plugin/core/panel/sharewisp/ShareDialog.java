@@ -340,6 +340,9 @@ public final class ShareDialog {
 		if (bytes < 1024 * 1024) {
 			return String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0);
 		}
+		if (bytes % (1024 * 1024) == 0) {
+			return bytes / (1024 * 1024) + " MB";
+		}
 		return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
 	}
 

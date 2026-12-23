@@ -12,7 +12,7 @@ class ShareDialogTest {
 	void sizes() {
 		assertEquals("14 B", ShareDialog.size(14));
 		assertEquals("175.8 KB", ShareDialog.size(180_000));
-		assertEquals("10.0 MB", ShareDialog.size(10 << 20));
+		assertEquals("10 MB", ShareDialog.size(10 << 20));
 	}
 
 	@Test

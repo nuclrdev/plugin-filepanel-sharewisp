@@ -44,6 +44,15 @@ public final class SharewispPlugin implements FilePanelNuclrPlugin {
 	public static final String SHARE_FILES = "share.files";
 	/** {@link #SHARE_FILES} data: the window to open the dialog over. */
 	static final String OWNER_KEY = "owner";
+	/** Commander's share popup asks what sharing the selection here would mean; see {@link #describe}. */
+	static final String SHARE_DESCRIBE = "share.describe";
+	static final String DESCRIPTION_KEY = "share.description";
+	static final String DETAILS_KEY = "share.details";
+	static final String WARNING_KEY = "share.warning";
+	static final String UNAVAILABLE_KEY = "share.unavailable";
+	/** The free tier's limits, shown until the server has told this install its own. */
+	static final long DEFAULT_MAX_FILE_BYTES = 10L * 1024 * 1024;
+	static final int DEFAULT_MAX_DAYS = 30;
 
 	private static final String PATH_OPENED = "filepanel.path.opened";
 	private static final String HOST_DELETE = "filepanel.delete";
@@ -212,6 +221,14 @@ public final class SharewispPlugin implements FilePanelNuclrPlugin {
 			NuclrResource focusedResource, Map<String, Object> data, NuclrPluginCallback callback) {
 		switch (actionType) {
 			case SHARE_FILES -> share(selectedResources, data);
+			case SHARE_DESCRIBE -> {
+				if (data != null) {
+					var tier = sharer == null ? null : sharer.knownLimits();
+					data.putAll(describe(selectedResources,
+							tier != null && tier.maxFileBytes() > 0 ? tier.maxFileBytes() : DEFAULT_MAX_FILE_BYTES,
+							tier != null && tier.maxExpiryDays() > 0 ? tier.maxExpiryDays() : DEFAULT_MAX_DAYS));
+				}
+			}
 			case PATH_OPENED, OPEN -> openLink(focusedResource);
 			case COPY_LINK -> copyLink(focusedResource);
 			case DELETE, HOST_DELETE, HOST_DELETE_KEY, HOST_DELETE_PERMANENT -> delete(focusedResource, data);
@@ -226,6 +243,46 @@ public final class SharewispPlugin implements FilePanelNuclrPlugin {
 		}
 		Component owner = data != null && data.get(OWNER_KEY) instanceof Component c ? c : null;
 		SwingUtilities.invokeLater(() -> ShareDialog.show(owner, sources, sharer));
+	}
+
+	/**
+	 * What sharing these resources here would mean, for Commander's share popup: what a share is,
+	 * the limits, and what will be left out. Answered from what is known, never the network: the
+	 * popup waits only two seconds.
+	 */
+	static Map<String, Object> describe(List<NuclrResource> resources, long maxFileBytes, int maxDays) {
+		var out = new java.util.LinkedHashMap<String, Object>();
+		String limit = ShareDialog.size(maxFileBytes);
+		out.put(DESCRIPTION_KEY, tr("describe.text"));
+		out.put(DETAILS_KEY, List.of(tr("describe.size", limit), tr("describe.days", maxDays), tr("describe.delete")));
+		int folders = 0;
+		int tooBig = 0;
+		int fit = 0;
+		for (var resource : resources == null ? List.<NuclrResource>of() : resources) {
+			if (resource == null) {
+				continue;
+			}
+			if (resource.isFolder()) {
+				folders++;
+			} else if (resource.getLength() > maxFileBytes) {
+				tooBig++;
+			} else {
+				fit++;
+			}
+		}
+		if (fit == 0 && folders + tooBig > 0) {
+			out.put(UNAVAILABLE_KEY, tr("describe.nothing", limit));
+		} else if (folders + tooBig > 0) {
+			var parts = new ArrayList<String>();
+			if (folders > 0) {
+				parts.add(tr("describe.folders", folders));
+			}
+			if (tooBig > 0) {
+				parts.add(tr("describe.too.big", tooBig, limit));
+			}
+			out.put(WARNING_KEY, tr("describe.left.out", String.join(", ", parts)));
+		}
+		return out;
 	}
 
 	/** What to upload from Commander's resources; a folder becomes a source that is left out. */

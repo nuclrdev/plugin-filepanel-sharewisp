@@ -57,7 +57,16 @@ public final class Sharer {
 
 	/** This install's limits, registering its key on first use. Ask before showing the dialog. */
 	public SharewispApi.Tier limits() throws ShareException, NuclrCredentialException {
-		return api.register(secrets.installKey());
+		SharewispApi.Tier tier = api.register(secrets.installKey());
+		known = tier;
+		return tier;
+	}
+
+	private volatile SharewispApi.Tier known;
+
+	/** The limits last learned, without asking the server; {@code null} before the first share. */
+	public SharewispApi.Tier knownLimits() {
+		return known;
 	}
 
 	/**
