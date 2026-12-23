@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -64,6 +65,9 @@ public final class ShareDialog {
 	/** Findings listed one by one; the rest are counted. */
 	private static final int SHOWN_FINDINGS = 8;
 	private static final int TEXT_WIDTH = 420;
+	/** What the user agrees to by sharing; production always, whatever server a developer points at. */
+	static final String TERMS_URL = "https://sharewisp.com/terms";
+	static final String PRIVACY_URL = "https://sharewisp.com/privacy";
 
 	private final JDialog dialog;
 	private final Sharer sharer;
@@ -188,6 +192,8 @@ public final class ShareDialog {
 		options.add(most, o);
 		at.insets = new Insets(12, 4, 4, 4);
 		form.add(options, at);
+		at.gridy++;
+		form.add(terms(this::browse), at);
 
 		var share = new JButton(tr("share.button"));
 		share.addActionListener(e -> upload(snap, dayValues.get(days.getSelectedIndex()),
@@ -383,6 +389,31 @@ public final class ShareDialog {
 		} catch (Exception e) {
 			Dialogs.error(dialog, tr("share.title"), e.getMessage());
 		}
+	}
+
+	/** The terms the user accepts by pressing Share, said before they press it, with both documents a click away. */
+	static JPanel terms(Consumer<String> browse) {
+		var links = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		links.add(link(tr("share.terms.open"), TERMS_URL, browse));
+		links.add(link(tr("share.privacy.open"), PRIVACY_URL, browse));
+		var terms = new JPanel(new BorderLayout(0, 2));
+		terms.add(text(tr("share.terms")), BorderLayout.NORTH);
+		terms.add(links, BorderLayout.CENTER);
+		return terms;
+	}
+
+	/** A button that looks like a link, so it takes the keyboard focus too. */
+	private static JButton link(String label, String url, Consumer<String> browse) {
+		var link = new JButton(label);
+		link.putClientProperty("JButton.buttonType", "borderless");
+		link.setMargin(new Insets(2, 0, 2, 12));
+		Color color = UIManager.getColor("Component.linkColor");
+		if (color != null) {
+			link.setForeground(color);
+		}
+		link.setToolTipText(url);
+		link.addActionListener(e -> browse.accept(url));
+		return link;
 	}
 
 	private JButton cancelButton() {
