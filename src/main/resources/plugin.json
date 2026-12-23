@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "version": "${project.version}",
+  "platformSdkVersion": "${platform.sdk.min.version}",
+	"plugins": [
+		{
+			"class": "dev.nuclr.plugin.core.panel.sharewisp.SharewispPlugin",
+			"type": "FilePanel",
+			"id": "dev.nuclr.plugin.core.panel.sharewisp",
+			"name": "Sharewisp",
+			"version": "${project.version}",
+			"description": "Share files through sharewisp.com with a link that expires, and see what you shared.",
+			"author": "Nuclr Development Team",
+			"license": "Apache-2.0",
+			"website": "https://nuclr.dev",
+			"pageUrl": "https://sharewisp.com",
+			"docUrl": "https://sharewisp.com",
+			"developer": "Official",
+			"singleton": false,
+			"share": { "label": "Sharewisp" }
+		}
+	]
+}
